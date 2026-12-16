@@ -54,6 +54,7 @@
 
   /* ---------------- poster (generated thumbnail art) ---------------- */
   function poster(c, big) {
+    if (c.image) return `<div class="poster"><img class="poster-img" src="${esc(c.image)}" alt="" loading="lazy"></div>`;
     const p = c.poster;
     const textSide = big ? "right" : p.align;
     const personSide = textSide === "left" ? "right:4%" : textSide === "right" ? "left:4%" : "left:27%";
@@ -128,9 +129,9 @@
                 <div class="t2">2 MENIT, LANGSUNG JALAN</div>
               </div>
             </div>
-            <span class="pill-float" style="left:16%;top:18%;transform:rotate(-8deg)">Tautkan akun</span>
-            <span class="pill-float" style="right:12%;top:36%;transform:rotate(6deg)">Submit clip</span>
-            <span class="pill-float" style="right:7%;bottom:16%;transform:rotate(-4deg)">Tarik saldo</span>
+            <span class="pill-float" style="left:7%;top:12%;transform:rotate(-8deg)">Tautkan akun</span>
+            <span class="pill-float" style="right:5%;top:22%;transform:rotate(6deg)">Submit clip</span>
+            <span class="pill-float" style="right:6%;bottom:9%;transform:rotate(-4deg)">Tarik saldo</span>
             <button class="zoom-btn" aria-label="Perbesar">${ic("zoom")}</button>
           </div>
           <div class="lv-side">
@@ -163,7 +164,7 @@
 
   function cardHTML(c) {
     const low = c.budget < 15;
-    return `<article class="card" data-go="${c.id}">
+    return `<article class="card ${c.hot ? "hot" : ""}" data-go="${c.id}">
       <div class="thumb">${c.yellow ? `<span class="chip chip-yellow">🛒 Keranjang kuning</span>` : c.hot ? `<span class="chip chip-hot">Diminati</span>` : ""}${poster(c)}</div>
       <div class="card-body">
         <div class="brand-row" style="font-size:12px">${brandAv(c, 20)} ${esc(c.brand)}</div>
@@ -202,9 +203,9 @@
     let idx = 0;
     const go = (i) => {
       idx = (i + slides.length) % slides.length;
-      const w = slides[0].getBoundingClientRect().width + 18;
-      const offset = idx === 0 ? 0 : idx === slides.length - 1 ? (w * idx - (track.parentElement.clientWidth - w + 18)) : w * idx - (track.parentElement.clientWidth - w + 18) / 2;
-      track.style.transform = `translateX(${-Math.max(0, offset)}px)`;
+      const sw = slides[0].getBoundingClientRect().width;
+      const pad = (track.parentElement.clientWidth - sw) / 2;
+      track.style.transform = `translateX(${pad - idx * (sw + 18)}px)`;
       slides.forEach((s, k) => s.classList.toggle("active", k === idx));
       dots.forEach((d, k) => d.classList.toggle("on", k === idx));
     };
@@ -349,6 +350,41 @@ Pembayaran dihitung dari views valid dalam 7 hari setelah upload. Klip dengan vi
     <h2>Beritahu Sedikit Tentang Kamu</h2>
     <div id="regHost"></div></div>`;
 
+  const viewLegal = (t) => `<div class="fade-in"><div class="page-head"><h1>${t === "terms" ? "Syarat dan Ketentuan" : "Kebijakan Privasi"}</h1><p>Terakhir diperbarui ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p></div>
+    <div class="legal">${t === "terms"
+      ? `<p>Dengan menggunakan Begalbaik, kamu setuju dengan ketentuan berikut. (Isi teks ini dengan ketentuan resmi Begalbaik.)</p><h3>1. Akun</h3><p>Kamu bertanggung jawab atas keamanan akun dan akun sosial media yang ditautkan.</p><h3>2. Konten</h3><p>Klip harus mengikuti aturan tiap campaign. Views tidak wajar akan didiskualifikasi.</p><h3>3. Pembayaran</h3><p>Penghasilan dihitung dari views valid dan dibayarkan sesuai jadwal penarikan.</p>`
+      : `<p>Kami menghormati privasimu. (Isi teks ini dengan kebijakan privasi resmi Begalbaik.)</p><h3>Data yang dikumpulkan</h3><p>Email, nama, nomor telepon, tanggal lahir, jenis kelamin, kota, dan akun sosial media yang kamu tautkan.</p><h3>Penggunaan data</h3><p>Untuk verifikasi klip, perhitungan views, dan pembayaran.</p>`}</div></div>`;
+
+  /* ---------------- promo popup ---------------- */
+  function maybePromo() {
+    if (sessionStorage.getItem("bb_promo")) return;
+    const c = D.campaigns.find((x) => x.isNew) || D.campaigns[0];
+    sessionStorage.setItem("bb_promo", "1");
+    $("#promoWrap").innerHTML = `
+      <div class="promo-arch">
+        <span class="promo-mega">📣</span><span class="promo-coins"></span>
+        <div class="promo-badge"><small>CAMPAIGN</small><b>BARU!</b></div>
+        <div class="promo-sub">DAPAT CUAN</div>
+        <div class="promo-rate">${rp(c.rate)}</div>
+        <div class="promo-unit">per ${c.unit}</div>
+        <div class="promo-thumb">${poster(c)}</div>
+        <div class="promo-title">${esc(c.title)}</div>
+      </div>
+      <div class="promo-base"></div>
+      <button class="promo-cta" data-promo-go="${c.id}">LIHAT CAMPAIGN</button>
+      <button class="promo-x" data-promo-close aria-label="Tutup"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`;
+    setTimeout(() => {
+      const h = location.hash.replace(/^#\/?/, "");
+      if (h === "" || h === "campaigns") $("#promo").classList.add("open");
+    }, 700);
+  }
+  $("#promo").addEventListener("click", (e) => {
+    const g = e.target.closest("[data-promo-go]");
+    if (g || e.target.closest("[data-promo-close]")) $("#promo").classList.remove("open");
+    if (g) location.hash = `#/campaigns/${g.dataset.promoGo}`;
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#promo").classList.remove("open"); });
+
   /* ---------------- router ---------------- */
   function route() {
     clearInterval(heroTimer); window.onresize = null;
@@ -362,11 +398,14 @@ Pembayaran dihitung dari views valid dalam 7 hari setelah upload. Klip dengan vi
       if (c) bindDetail(c);
       document.title = c ? `${c.title} — Begalbaik` : "Begalbaik";
     } else if (a === "leaderboard") { $("#view").innerHTML = viewLeaderboard(); bindTabs(); document.title = "Peringkat — Begalbaik"; }
+    else if (a === "terms" || a === "privacy") { $("#view").innerHTML = viewLegal(a); key = ""; document.title = (a === "terms" ? "Syarat dan Ketentuan" : "Kebijakan Privasi") + " — Begalbaik"; }
     else if (a === "faq") { $("#view").innerHTML = viewFaq(); document.title = "FAQ — Begalbaik"; }
     else if (a === "settings") { $("#view").innerHTML = viewSettings(); bindSettings(); document.title = "Pengaturan — Begalbaik"; }
     else if (a === "auth" && b === "register") { $("#view").innerHTML = viewRegisterPage(); $("#regHost").innerHTML = registerForm({ email: sessionStorage.getItem("bb_email") || "" }); bindRegister($("#regHost")); key = ""; document.title = "Daftar — Begalbaik"; }
     else { key = "campaigns"; $("#view").innerHTML = viewCampaigns(); bindCampaigns(); document.title = "Begalbaik — Campaign Clipping"; }
+    if (!(a === "auth")) $("#view").insertAdjacentHTML("beforeend", `<footer class="site-foot"><span>© ${new Date().getFullYear()} Begalbaik</span><nav><a href="#/terms">Syarat dan Ketentuan</a><a href="#/privacy">Kebijakan Privasi</a></nav></footer>`);
     hydrateIcons($("#view"));
+    if (key === "campaigns" && !b) maybePromo();
     $$(".sidebar [data-nav]").forEach((n) => n.classList.toggle("active", n.dataset.nav === key));
     $("#layout").classList.remove("sb-open");
     if (!(a === "campaigns" && !b && c2)) window.scrollTo({ top: 0 });

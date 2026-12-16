@@ -1,8 +1,10 @@
-/* Data contoh — semua brand & campaign di bawah fiktif. Ganti dengan data asli dari backend. */
+/* Data contoh — semua brand & campaign di bawah fiktif. Ganti dengan data asli dari backend.
+   Pakai gambar asli: tambahkan  image: "https://.../thumbnail.jpg"  (rasio 16:9) di campaign mana pun,
+   maka gambar itu yang tampil, bukan poster buatan.  isNew: true = muncul di popup "Campaign BARU". */
 window.BB_DATA = (function () {
   const C = (o) => o;
   const campaigns = [
-    C({ id: "kilau-cashback", brand: "KILAU", brandColor: "#ff5a1f", title: "KILAU CASHBACK X DENTA (WAJIB ADA SEBUT BRAND)", category: "Produk", rate: 5000, unit: "1rb views", joined: 8580, platforms: ["tiktok","instagram","facebook","shorts"], budget: 53, hot: true, start: "2 Desember 2026", maxClaim: "500.000 views",
+    C({ id: "kilau-cashback", isNew: true, brand: "KILAU", brandColor: "#ff5a1f", title: "KILAU CASHBACK X DENTA (WAJIB ADA SEBUT BRAND)", category: "Produk", rate: 5000, unit: "1rb views", joined: 8580, platforms: ["tiktok","instagram","facebook","shorts"], budget: 53, hot: true, start: "2 Desember 2026", maxClaim: "500.000 views",
       poster: { bg: "linear-gradient(120deg,#ff3d12,#ff6a2a 55%,#c71f0b)", text: "KILAU\nBACK", sub: "cashback tiap belanja", color: "#fff", person: "#7a1a10", align: "left", size: 34 } }),
     C({ id: "raka-mindset", brand: "BEGALBAIK Creator", brandColor: "#22c3e6", own: true, title: "RAKA WIJAYA (SEMUA BAHASAN BISA SUBMIT)", category: "Creator", rate: 500, unit: "1rb views", joined: 23320, platforms: ["tiktok","instagram"], budget: 93, hot: true, start: "18 November 2026", maxClaim: "1.000.000 views",
       poster: { bg: "linear-gradient(120deg,#2b2b2b,#0d0d0d 60%)", text: "MINIMUM\nVIEWS", sub: "0 bisa submit", color: "#f1f1f1", person: "#3a2f28", align: "right", size: 40 } }),
